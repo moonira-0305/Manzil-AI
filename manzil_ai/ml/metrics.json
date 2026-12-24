@@ -1,0 +1,91 @@
+{
+  "rows": 15181,
+  "cities": 20,
+  "districts": 273,
+  "MAE_somoni": 93405,
+  "MAPE_percent": 11.7,
+  "median_error_percent": 8.8,
+  "R2": 0.906,
+  "by_city": {
+    "Душанбе": {
+      "rows": 8339,
+      "MAPE_percent": 12.6
+    },
+    "Худжанд": {
+      "rows": 2989,
+      "MAPE_percent": 10.2
+    },
+    "Рудаки": {
+      "rows": 753,
+      "MAPE_percent": 9.8
+    },
+    "Бохтар": {
+      "rows": 713,
+      "MAPE_percent": 8.5
+    },
+    "Вахдат": {
+      "rows": 708,
+      "MAPE_percent": 11.2
+    },
+    "Турсунзаде": {
+      "rows": 532,
+      "MAPE_percent": 11.4
+    },
+    "Гиссар": {
+      "rows": 341,
+      "MAPE_percent": 9.3
+    },
+    "Яван": {
+      "rows": 150,
+      "MAPE_percent": 11.0
+    },
+    "Бустон": {
+      "rows": 138,
+      "MAPE_percent": 11.5
+    },
+    "Куляб": {
+      "rows": 89,
+      "MAPE_percent": 15.5
+    },
+    "Пенджикент": {
+      "rows": 81,
+      "MAPE_percent": 15.3
+    },
+    "Гулистон": {
+      "rows": 67,
+      "MAPE_percent": 15.2
+    },
+    "Б. Гафуров": {
+      "rows": 55,
+      "MAPE_percent": 9.4
+    },
+    "Исфара": {
+      "rows": 45,
+      "MAPE_percent": 23.8
+    },
+    "Нурек": {
+      "rows": 35,
+      "MAPE_percent": 14.1
+    },
+    "Истаравшан": {
+      "rows": 35,
+      "MAPE_percent": 18.4
+    },
+    "Леваканд": {
+      "rows": 34,
+      "MAPE_percent": 10.8
+    },
+    "Канибадам": {
+      "rows": 33,
+      "MAPE_percent": 12.6
+    },
+    "Истиклол": {
+      "rows": 25,
+      "MAPE_percent": 23.5
+    },
+    "Дж. Балхи": {
+      "rows": 19,
+      "MAPE_percent": 11.2
+    }
+  }
+}

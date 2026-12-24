@@ -1,0 +1,18 @@
+# Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# Локальная база и секреты
+db.sqlite3
+.env
+
+# Настройки редакторов
+.idea/
+.vscode/
+
+# Старые копии и отладка
+_backup_khujand_only/
+old_backup/
+debug_listing.html

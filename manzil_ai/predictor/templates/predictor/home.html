@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="tg">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Манзил AI — нархи хона дар Тоҷикистон</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <style>
+    :root { --bg:#f6f4ef; --card:#fff; --ink:#1d2a2a; --muted:#6b7575; --accent:#0f6b5c; --line:#e3e0d8; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+           background:var(--bg); color:var(--ink); }
+    header { padding:28px 16px 8px; max-width:960px; margin:auto; }
+    header h1 { margin:0; font-size:28px; letter-spacing:-.5px; }
+    header h1 span { color:var(--accent); }
+    header p { margin:6px 0 0; color:var(--muted); }
+    main { max-width:960px; margin:auto; padding:16px; display:grid; gap:20px;
+           grid-template-columns: 1fr; }
+    @media (min-width: 820px) { main { grid-template-columns: 1.2fr 1fr; } }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:22px; }
+    form { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    .full { grid-column: 1 / -1; }
+    label { display:block; font-size:13px; color:var(--muted); margin-bottom:4px; }
+    input, select { width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:8px;
+                    font-size:15px; background:#fff; }
+    input:focus, select:focus { outline:2px solid var(--accent); border-color:transparent; }
+    button { grid-column:1/-1; padding:13px; border:0; border-radius:10px; background:var(--accent);
+             color:#fff; font-size:16px; font-weight:600; cursor:pointer; }
+    button:hover { filter:brightness(1.1); }
+    .err { color:#b3261e; font-size:12px; margin-top:3px; }
+    .price { font-size:38px; font-weight:700; color:var(--accent); margin:4px 0; }
+    .range { color:var(--muted); }
+    .stats { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-top:18px; }
+    .stat { background:var(--bg); border-radius:10px; padding:10px; text-align:center; }
+    .stat b { display:block; font-size:18px; }
+    .stat small { color:var(--muted); font-size:11px; }
+    .empty { color:var(--muted); }
+    .note { margin-top:12px; padding:10px 12px; background:var(--bg); border-radius:10px; font-size:13px; color:var(--muted); }
+    .note b { color:var(--ink); }
+    #map { height:260px; border-radius:10px; border:1px solid var(--line); }
+    .maphint { font-size:12px; color:var(--muted); margin-top:4px; display:flex; justify-content:space-between; gap:8px; }
+    .maphint a { color:var(--accent); cursor:pointer; }
+    footer { text-align:center; color:var(--muted); font-size:12px; padding:24px 16px; }
+  </style>
+</head>
+<body>
+<header>
+  <h1>Манзил <span>AI</span></h1>
+  <p>Нархи тахминии фурӯши хонаро дар шаҳрҳои Тоҷикистон муайян кунед · Узнайте примерную цену квартиры в любом городе Таджикистана</p>
+</header>
+
+<main>
+  <section class="card">
+    <form method="post">
+      {% csrf_token %}
+      {% for field in form.hidden_fields %}{{ field }}{% endfor %}
+      {% for field in form.visible_fields %}
+        <div>
+          {{ field.label_tag }}
+          {{ field }}
+          {% for e in field.errors %}<div class="err">{{ e }}</div>{% endfor %}
+        </div>
+      {% endfor %}
+      <div class="full">
+        <label>Ҷойи хона дар харита / Дом на карте (необязательно — так прогноз точнее)</label>
+        <div id="map"></div>
+        <div class="maphint"><span id="maptext">Ба харита клик кунед · Нажмите на карту, где стоит дом</span>
+          <a id="mapclear" hidden>Тоза кардан / Убрать точку</a></div>
+      </div>
+      <button type="submit">Нархро ҳисоб кунед</button>
+    </form>
+  </section>
+
+  <section class="card">
+    {% if result %}
+      <div class="range">Нархи тахминӣ</div>
+      <div class="price">{{ result.price|floatformat:"0g" }} сомонӣ</div>
+      <div class="range">Доираи эҳтимолӣ: {{ result.low|floatformat:"0g" }} – {{ result.high|floatformat:"0g" }} сомонӣ</div>
+      <div class="range">Нархи 1 м²: {{ result.per_m2|floatformat:"0g" }} сомонӣ</div>
+      {% if result.district_stats %}
+        <div class="note">Дар ин ноҳия: <b>{{ result.district_stats.count }}</b> эълон,
+          нархи миёнаи 1 м² — <b>{{ result.district_stats.ppm|floatformat:"0g" }}</b> сомонӣ</div>
+      {% endif %}
+    {% else %}
+      <p class="empty">Маълумоти хонаро ворид кунед ва тугмаро пахш намоед.</p>
+    {% endif %}
+    <div class="stats">
+      <div class="stat"><b>{{ metrics.rows }}</b><small>эълонҳо дар модел</small></div>
+      <div class="stat"><b>{{ metrics.cities }}</b><small>шаҳрҳо</small></div>
+      <div class="stat"><b>±{{ metrics.MAPE_percent }}%</b><small>хатои миёна</small></div>
+      <div class="stat"><b>{{ total_requests }}</b><small>ҳисобҳо</small></div>
+    </div>
+  </section>
+</main>
+
+<footer>Манзил AI · маълумот аз эълонҳои кушодаи somon.tj (тамоми Тоҷикистон) · нарх тахминӣ аст</footer>
+
+{{ districts_by_city|json_script:"districts-data" }}
+{{ city_centers|json_script:"centers-data" }}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  // При выборе города показываем только его районы
+  const districts = JSON.parse(document.getElementById("districts-data").textContent);
+  const citySel = document.getElementById("id_city");
+  const distSel = document.getElementById("id_district");
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  function fillDistricts() {
+    const keep = distSel.value;
+    distSel.innerHTML = "";
+    for (const d of districts[citySel.value] || []) {
+      distSel.add(new Option(cap(d), d, false, d === keep));
+    }
+  }
+  citySel.addEventListener("change", fillDistricts);
+  fillDistricts();
+
+  // Карта: клик ставит точку дома в скрытые поля lat / lng
+  const centers = JSON.parse(document.getElementById("centers-data").textContent);
+  const latIn = document.getElementById("id_lat"), lngIn = document.getElementById("id_lng");
+  const map = L.map("map").setView([38.86, 70.0], 7);   // весь Таджикистан
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+              {maxZoom: 19, attribution: "&copy; OpenStreetMap"}).addTo(map);
+  let marker = null;
+  const clearBtn = document.getElementById("mapclear");
+  function setPoint(lat, lng) {
+    latIn.value = lat.toFixed(6); lngIn.value = lng.toFixed(6);
+    if (marker) marker.setLatLng([lat, lng]); else marker = L.marker([lat, lng]).addTo(map);
+    clearBtn.hidden = false;
+  }
+  map.on("click", e => setPoint(e.latlng.lat, e.latlng.lng));
+  clearBtn.addEventListener("click", () => {
+    latIn.value = lngIn.value = "";
+    if (marker) { map.removeLayer(marker); marker = null; }
+    clearBtn.hidden = true;
+  });
+  function centerOnCity(keepPoint) {
+    if (keepPoint && latIn.value) return map.setView([+latIn.value, +lngIn.value], 15);
+    const c = centers[citySel.value];
+    if (c) map.setView(c, 13);
+  }
+  citySel.addEventListener("change", () => { clearBtn.click(); centerOnCity(false); });
+  if (latIn.value) setPoint(+latIn.value, +lngIn.value);
+  centerOnCity(true);
+</script>
+</body>
+</html>
